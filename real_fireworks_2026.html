@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<style>body{background-color:white;}</style>
+
+  <title>Happy New Year 2026</title>
+  <style>
+      body {
+        margin:0;
+        overflow:hidden;
+        background:black;
+        font-family:Arial;
+      }
+      #text {
+        position:absolute;
+        width:100%;
+        top:40%;
+        text-align:center;
+        font-size:50px;
+        font-weight:bold;
+        color:white;
+        z-index:10;
+      }
+      canvas {
+        position:absolute;
+        top:0;
+        left:0;
+      }
+    </style>
+</head>
+<html>
+  <body>
+    <canvas id="fireworks"></canvas>
+    <div id="text"></div>
+    <script>
+      var message = "Happy New Year! Publish more in 2026! ";
+      var i = 0;
+      function typeWriter() {
+        if (i < message.length) {
+          document.getElementById('text').innerHTML += message.charAt(i);
+          i++;
+          setTimeout(typeWriter, 60);
+        }
+      }
+      typeWriter();
+
+      var canvas = document.getElementById('fireworks');
+      var ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      function random(min, max) {
+        return Math.random() * (max - min) + min;
+      }
+
+      function Firework() {
+        this.x = random(0, canvas.width);
+        this.y = canvas.height;
+        this.targetY = random(canvas.height/4, canvas.height/2);
+        this.speed = random(4,7);
+        this.radius = 2;
+        this.exploded = false;
+        this.particles = [];
+      }
+
+      Firework.prototype.update = function() {
+        if (!this.exploded) {
+          this.y -= this.speed;
+          if (this.y <= this.targetY) {
+            this.exploded = true;
+            for (var i = 0; i < 80; i++) {
+              this.particles.push(new Particle(this.x, this.y));
+            }
+          }
+        }
+        this.particles.forEach(p => p.update());
+      };
+
+      Firework.prototype.draw = function() {
+        if (!this.exploded) {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+          ctx.fillStyle = 'white';
+          ctx.fill();
+        }
+        this.particles.forEach(p => p.draw());
+      };
+
+      function Particle(x, y) {
+        this.x = x;
+        this.y = y;
+        this.speed = random(1,5);
+        this.angle = random(0, Math.PI*2);
+        this.life = 100;
+      }
+
+      Particle.prototype.update = function() {
+        this.x += Math.cos(this.angle) * this.speed;
+        this.y += Math.sin(this.angle) * this.speed;
+        this.life -= 2;
+      };
+
+      Particle.prototype.draw = function() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, 2, 0, Math.PI*2);
+        ctx.fillStyle = 'hsl(' + random(0,360) + ',100%,50%)';
+        ctx.fill();
+      };
+
+      var fireworks = [];
+
+      function animate() {
+        ctx.fillStyle = 'rgba(0,0,0,0.2)';
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+
+        if (Math.random() < 0.05) {
+          fireworks.push(new Firework());
+        }
+
+        fireworks.forEach((fw, index) => {
+          fw.update();
+          fw.draw();
+        });
+
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+    </script>
+  </body>
+</html>
+</html>
